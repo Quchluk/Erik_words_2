@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Полные карточки HSK 2</title>
+    <style>
+        * { box-sizing: border-box; }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            background-color: #121212;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            overflow-x: hidden;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            width: 100vw;
+            min-height: 100vh;
+        }
+        .tile {
+            height: 140px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 10px;
+        }
+        .hanzi {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+            display: block;
+            transition: all 0.3s ease;
+        }
+        .info {
+            font-size: 0.8rem;
+            color: #fff;
+            opacity: 0; 
+            margin-top: 8px;
+            transition: opacity 0.3s ease;
+            line-height: 1.3;
+        }
+        .tile.active .info {
+            opacity: 1;
+        }
+        .tile.active .hanzi {
+            font-size: 1.3rem; 
+        }
+
+        /* 14 Цветовых групп по частям речи */
+        .adj { background-color: #d35400; }        /* Прилагательные: Темно-оранжевый */
+        .adv { background-color: #e67e22; }        /* Наречия: Светло-оранжевый */
+        .aux { background-color: #8e44ad; }        /* Вспомогательные глаголы: Фиолетовый */
+        .conj { background-color: #34495e; }       /* Союзы: Темный сине-серый */
+        .dem-pron { background-color: #2980b9; }   /* Указательные местоимения: Синий */
+        .int-pron { background-color: #1f618d; }   /* Вопросительные местоимения: Темно-синий */
+        .mw { background-color: #16a085; }         /* Счетные слова: Бирюзовый */
+        .noun { background-color: #27ae60; }       /* Существительные: Зеленый */
+        .num { background-color: #f39c12; }        /* Числительные: Золотистый */
+        .part { background-color: #7f8c8d; }       /* Частицы: Серый */
+        .pers-pron { background-color: #2471a3; }  /* Личные местоимения: Приглушенный синий */
+        .phrase { background-color: #c0392b; }     /* Фразы: Темно-красный */
+        .prep { background-color: #9b59b6; }       /* Предлоги: Светло-фиолетовый */
+        .verb { background-color: #e74c3c; }       /* Глаголы: Ярко-красный */
+
+        .tile:hover {
+            filter: brightness(1.2);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="grid">
+    <!-- Карточки будут добавлены сюда -->
+</div>
+
+<script>
+const words = [
+    // --- Прилагательные (Adjectives) ---
+    {h: "白", p: "bái", r: "белый", c: "adj"},
+    {h: "长", p: "cháng", r: "длинный", c: "adj"},
+    {h: "对", p: "duì", r: "правильный", c: "adj"},
+    {h: "高", p: "gāo", r: "высокий", c: "adj"},
+    {h: "贵", p: "guì", r: "дорогой", c: "adj"},
+    {h: "好吃", p: "hǎochī", r: "вкусный", c: "adj"},
+    {h: "黑", p: "hēi", r: "черный; темный", c: "adj"},
+    {h: "红", p: "hóng", r: "красный; популярный", c: "adj"},
+    {h: "近", p: "jìn", r: "близкий", c: "adj"},
+    {h: "快", p: "kuài", r: "быстрый", c: "adj"},
+    {h: "快乐", p: "kuàilè", r: "счастливый", c: "adj"},
+    {h: "累", p: "lèi", r: "уставший", c: "adj"},
+    {h: "慢", p: "màn", r: "медленный", c: "adj"},
+    {h: "忙", p: "máng", r: "занятой", c: "adj"},
+    {h: "便宜", p: "piányi", r: "дешевый", c: "adj"},
+    {h: "新", p: "xīn", r: "новый", c: "adj"},
+    {h: "远", p: "yuǎn", r: "далекий", c: "adj"},
+
+    // --- Наречия (Adverbs) ---
+    {h: "别", p: "bié", r: "не надо (делать что-то)", c: "adv"},
+    {h: "非常", p: "fēicháng", r: "очень, чрезвычайно", c: "adv"},
+    {h: "还", p: "hái", r: "всё ещё; также", c: "adv"},
+    {h: "就", p: "jiù", r: "именно; сразу; только", c: "adv"},
+    {h: "也", p: "yě", r: "тоже, также", c: "adv"},
+    {h: "已经", p: "yǐjīng", r: "уже", c: "adv"},
+    {h: "一起", p: "yīqǐ", r: "вместе", c: "adv"},
+    {h: "再", p: "zài", r: "снова; опять", c: "adv"},
+    {h: "真", p: "zhēn", r: "действительно, правда", c: "adv"},
+    {h: "正在", p: "zhèngzài", r: "в процессе (прямо сейчас)", c: "adv"},
+    {h: "最", p: "zuì", r: "самый; больше всего", c: "adv"},
+
+    // --- Вспомогательные глаголы (Auxiliary Verbs) ---
+    {h: "可能", p: "kěnéng", r: "возможно, вероятно", c: "aux"},
+    {h: "可以", p: "kěyǐ", r: "можно", c: "aux"},
+    {h: "要", p: "yào", r: "хотеть; нужно; собираться", c: "aux"},
+
+    // --- Союзы (Conjunctions) ---
+    {h: "但是", p: "dànshì", r: "но, однако", c: "conj"},
+    {h: "虽然", p: "suīrán", r: "хотя", c: "conj"},
+    {h: "所以", p: "suǒyǐ", r: "поэтому", c: "conj"},
+    {h: "因为", p: "yīnwèi", r: "потому что", c: "conj"},
+
+    // --- Указательные местоимения (Demonstrative Pronouns) ---
+    {h: "每", p: "měi", r: "каждый", c: "dem-pron"},
+
+    // --- Вопросительные местоимения (Interrogative Pronouns) ---
+    {h: "为什么", p: "wèishénme", r: "почему", c: "int-pron"},
+
+    // --- Счетные слова (Measure Words) ---
+    {h: "次", p: "cì", r: "раз (сч. слово для действий)", c: "mw"},
+    {h: "件", p: "jiàn", r: "штука (сч. слово для одежды/дел)", c: "mw"},
+    {h: "一下", p: "yīxià", r: "разок; быстро; немного", c: "mw"},
+
+    // --- Существительные (Nouns) ---
+    {h: "报纸", p: "bàozhǐ", r: "газета", c: "noun"},
+    {h: "宾馆", p: "bīnguǎn", r: "гостиница, отель", c: "noun"},
+    {h: "错", p: "cuò", r: "ошибка", c: "noun"},
+    {h: "弟弟", p: "dìdi", r: "младший брат", c: "noun"},
+    {h: "房间", p: "fángjiān", r: "комната", c: "noun"},
+    {h: "服务员", p: "fúwùyuán", r: "официант, обслуживающий персонал", c: "noun"},
+    {h: "哥哥", p: "gēge", r: "старший брат", c: "noun"},
+    {h: "公共汽车", p: "gōnggòng qìchē", r: "автобус", c: "noun"},
+    {h: "公司", p: "gōngsī", r: "компания, фирма", c: "noun"},
+    {h: "孩子", p: "háizi", r: "ребенок", c: "noun"},
+    {h: "火车站", p: "huǒchēzhàn", r: "железнодорожный вокзал", c: "noun"},
+    {h: "教室", p: "jiàoshì", r: "аудитория, класс", c: "noun"},
+    {h: "机场", p: "jīchǎng", r: "аэропорт", c: "noun"},
+    {h: "鸡蛋", p: "jīdàn", r: "куриное яйцо", c: "noun"},
+    {h: "姐姐", p: "jiějie", r: "старшая сестра", c: "noun"},
+    {h: "咖啡", p: "kāfēi", r: "кофе", c: "noun"},
+    {h: "考试", p: "kǎoshì", r: "экзамен", c: "noun"},
+    {h: "课", p: "kè", r: "урок, занятие", c: "noun"},
+    {h: "路", p: "lù", r: "дорога, путь", c: "noun"},
+    {h: "旅游", p: "lǚyóu", r: "путешествие", c: "noun"},
+    {h: "妹妹", p: "mèimei", r: "младшая сестра", c: "noun"},
+    {h: "门", p: "mén", r: "дверь, ворота", c: "noun"},
+    {h: "面条", p: "miàntiáo", r: "лапша", c: "noun"},
+    {h: "男", p: "nán", r: "мужчина, мужской", c: "noun"},
+    {h: "牛奶", p: "niúnǎi", r: "коровье молоко", c: "noun"},
+    {h: "女", p: "nǚ", r: "женщина, женский", c: "noun"},
+    {h: "旁边", p: "pángbiān", r: "рядом, сбоку", c: "noun"},
+    {h: "票", p: "piào", r: "билет", c: "noun"},
+    {h: "铅笔", p: "qiānbǐ", r: "карандаш", c: "noun"},
+    {h: "晴", p: "qíng", r: "ясно (о погоде)", c: "noun"},
+    {h: "妻子", p: "qīzi", r: "жена", c: "noun"},
+    {h: "去年", p: "qùnián", r: "прошлый год", c: "noun"},
+    {h: "日", p: "rì", r: "день; число", c: "noun"},
+    {h: "生日", p: "shēngrì", r: "день рождения", c: "noun"},
+    {h: "身体", p: "shēntǐ", r: "тело; здоровье", c: "noun"},
+    {h: "时间", p: "shíjiān", r: "время", c: "noun"},
+    {h: "事情", p: "shìqing", r: "дело, событие", c: "noun"},
+    {h: "手表", p: "shǒubiǎo", r: "наручные часы", c: "noun"},
+    {h: "手机", p: "shǒujī", r: "мобильный телефон", c: "noun"},
+    {h: "题", p: "tí", r: "задача, вопрос", c: "noun"},
+    {h: "外", p: "wài", r: "снаружи, вне", c: "noun"},
+    {h: "问题", p: "wèntí", r: "вопрос; проблема", c: "noun"},
+    {h: "洗", p: "xǐ", r: "мытьё, стирка", c: "noun"},
+    {h: "小时", p: "xiǎoshí", r: "час", c: "noun"},
+    {h: "西瓜", p: "xīguā", r: "арбуз", c: "noun"},
+    {h: "姓", p: "xìng", r: "фамилия", c: "noun"},
+    {h: "希望", p: "xīwàng", r: "надежда", c: "noun"},
+    {h: "雪", p: "xuě", r: "снег", c: "noun"},
+    {h: "羊肉", p: "yángròu", r: "баранина", c: "noun"},
+    {h: "眼睛", p: "yǎnjing", r: "глаза", c: "noun"},
+    {h: "颜色", p: "yánsè", r: "цвет", c: "noun"},
+    {h: "药", p: "yào", r: "лекарство", c: "noun"},
+    {h: "阴", p: "yīn", r: "пасмурно", c: "noun"},
+    {h: "意思", p: "yìsi", r: "смысл, значение", c: "noun"},
+    {h: "游泳", p: "yóuyǒng", r: "плавание", c: "noun"},
+    {h: "右边", p: "yòubian", r: "справа, правая сторона", c: "noun"},
+    {h: "鱼", p: "yú", r: "рыба", c: "noun"},
+    {h: "运动", p: "yùndòng", r: "спорт", c: "noun"},
+    {h: "早上", p: "zǎoshang", r: "утро", c: "noun"},
+    {h: "丈夫", p: "zhàngfu", r: "муж", c: "noun"},
+    {h: "准备", p: "zhǔnbèi", r: "подготовка", c: "noun"},
+    {h: "左边", p: "zuǒbian", r: "слева, левая сторона", c: "noun"},
+
+    // --- Числительные (Numerals) ---
+    {h: "百", p: "bǎi", r: "сто", c: "num"},
+    {h: "第一", p: "dì-yī", r: "первый", c: "num"},
+    {h: "两", p: "liǎng", r: "два, пара", c: "num"},
+    {h: "千", p: "qiān", r: "тысяча", c: "num"},
+
+    // --- Частицы (Particles) ---
+    {h: "吧", p: "ba", r: "[частица предложения/согласия]", c: "part"},
+    {h: "得", p: "de", r: "[структурная частица после глагола]", c: "part"},
+    {h: "过", p: "guo", r: "[частица прошедшего времени/опыта]", c: "part"},
+    {h: "着", p: "zhe", r: "[частица длительного состояния]", c: "part"},
+
+    // --- Личные местоимения (Personal Pronouns) ---
+    {h: "大家", p: "dàjiā", r: "все", c: "pers-pron"},
+    {h: "您", p: "nín", r: "Вы (вежливо)", c: "pers-pron"},
+    {h: "它", p: "tā", r: "оно, это (о неодуш.)", c: "pers-pron"},
+
+    // --- Фразы (Phrases) ---
+    {h: "打篮球", p: "dǎ lánqiú", r: "играть в баскетбол", c: "phrase"},
+    {h: "踢足球", p: "tī zúqiú", r: "играть в футбол", c: "phrase"},
+
+    // --- Предлоги (Prepositions) ---
+    {h: "比", p: "bǐ", r: "по сравнению с (для сравнения)", c: "prep"},
+    {h: "从", p: "cóng", r: "от; из; с", c: "prep"},
+    {h: "对", p: "duì", r: "к; по отношению к", c: "prep"},
+    {h: "给", p: "gěi", r: "для; кому", c: "prep"},
+    {h: "往", p: "wǎng", r: "по направлению к", c: "prep"},
+
+    // --- Глаголы (Verbs) ---
+    {h: "帮助", p: "bāngzhù", r: "помогать", c: "verb"},
+    {h: "唱歌", p: "chànggē", r: "петь песню", c: "verb"},
+    {h: "出", p: "chū", r: "выходить", c: "verb"},
+    {h: "穿", p: "chuān", r: "надевать, носить", c: "verb"},
+    {h: "到", p: "dào", r: "прибывать, достигать", c: "verb"},
+    {h: "等", p: "děng", r: "ждать", c: "verb"},
+    {h: "懂", p: "dǒng", r: "понимать", c: "verb"},
+    {h: "告诉", p: "gàosu", r: "сказать, сообщить", c: "verb"},
+    {h: "给", p: "gěi", r: "давать", c: "verb"},
+    {h: "介绍", p: "jièshào", r: "представлять, знакомить", c: "verb"},
+    {h: "进", p: "jìn", r: "входить", c: "verb"},
+    {h: "觉得", p: "juéde", r: "думать; чувствовать", c: "verb"},
+    {h: "开始", p: "kāishǐ", r: "начинать", c: "verb"},
+    {h: "离", p: "lí", r: "находиться от (о расстоянии)", c: "verb"},
+    {h: "旅游", p: "lǚyóu", r: "путешествовать", c: "verb"},
+    {h: "卖", p: "mài", r: "продавать", c: "verb"},
+    {h: "跑步", p: "pǎobù", r: "бегать", c: "verb"},
+    {h: "起床", p: "qǐchuáng", r: "вставать с постели", c: "verb"},
+    {h: "让", p: "ràng", r: "позволять, заставлять", c: "verb"},
+    {h: "上班", p: "shàngbān", r: "идти на работу", c: "verb"},
+    {h: "生病", p: "shēngbìng", r: "заболеть", c: "verb"},
+    {h: "说话", p: "shuōhuà", r: "разговаривать", c: "verb"},
+    {h: "送", p: "sòng", r: "дарить; доставлять; провожать", c: "verb"},
+    {h: "跳舞", p: "tiàowǔ", r: "танцевать", c: "verb"},
+    {h: "完", p: "wán", r: "заканчивать", c: "verb"},
+    {h: "玩", p: "wán", r: "играть; развлекаться", c: "verb"},
+    {h: "晚上", p: "wǎnshang", r: "вечер", c: "verb"},
+    {h: "问", p: "wèn", r: "спрашивать", c: "verb"},
+    {h: "笑", p: "xiào", r: "смеяться, улыбаться", c: "verb"},
+    {h: "姓", p: "xìng", r: "носить фамилию", c: "verb"},
+    {h: "休息", p: "xiūxi", r: "отдыхать", c: "verb"},
+    {h: "游泳", p: "yóuyǒng", r: "плавать", c: "verb"},
+    {h: "运动", p: "yùndòng", r: "заниматься спортом", c: "verb"},
+    {h: "找", p: "zhǎo", r: "искать", c: "verb"},
+    {h: "知道", p: "zhīdào", r: "знать", c: "verb"},
+    {h: "准备", p: "zhǔnbèi", r: "готовиться", c: "verb"},
+    {h: "走", p: "zǒu", r: "идти, уходить", c: "verb"}
+];
+
+const grid = document.getElementById('grid');
+
+words.forEach(word => {
+    const tile = document.createElement('div');
+    tile.className = `tile ${word.c}`;
+    tile.innerHTML = `
+        <span class="hanzi">${word.h}</span>
+        <div class="info">
+            <strong>${word.p}</strong><br>
+            ${word.r}
+        </div>
+    `;
+    
+    tile.addEventListener('click', function() {
+        this.classList.toggle('active');
+    });
+    
+    grid.appendChild(tile);
+});
+</script>
+
+</body>
+</html>
